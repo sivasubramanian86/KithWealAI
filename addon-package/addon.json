@@ -1,0 +1,13 @@
+{
+  "name": "KithWealAI Household Covenants",
+  "version": "0.1.0",
+  "shortDescription": "Help households turn shared needs into considerate next steps.",
+  "fullDescription": "KithWealAI is a household covenant engine prototype. It explores how shared agreements can guide safe, permissioned, trackable, and fair next actions. This package is preparation only; it does not indicate Alexa+ onboarding, publication, or certification.",
+  "examplePhrases": [
+    "Help us make a household agreement",
+    "Check in about a kitchen leak",
+    "Help us plan dinner when someone is running late"
+  ],
+  "privacyPolicyUrl": "https://YOUR-DOMAIN.example/privacy",
+  "termsUrl": "https://YOUR-DOMAIN.example/terms"
+}

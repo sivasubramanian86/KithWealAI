@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Task Completion Verifier",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task is marked complete, produce a verification note identifying satisfied requirements, remaining edge cases, and whether README, friction log, or demo script need updating.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task was just marked complete. Produce a concise verification note (3–5 bullet points) covering:\n\n1. Which requirement IDs from requirements.md are now satisfied by this task (cite them by ID e.g. COV-001, MIS-003).\n2. Which edge cases in those requirements are NOT yet covered by the implementation and should be tracked.\n3. Whether the README.md needs updating to reflect this task (new endpoint, new tool, new scenario).\n4. Whether the friction log (docs/feedback/) should receive an entry for any developer experience pain encountered during this task.\n5. Whether the demo script (docs/demo-script.md) needs updating to include or modify a walkthrough step.\n\nBe specific. Do not give generic advice. Reference the actual requirement text where relevant."
+      }
+    }
+  ]
+}

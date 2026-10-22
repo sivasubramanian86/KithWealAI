@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Contract Guard",
+      "trigger": "PostFileSave",
+      "description": "When shared contract files change under src/contracts/**, run schema validation tests and fixture compatibility checks. Fails (exit 2) if contracts drift from approved fixtures.",
+      "matcher": "src[/\\\\]contracts[/\\\\].*\\.(ts|json)$",
+      "action": {
+        "type": "command",
+        "command": "node -e \"\nconst fs = require('fs');\nconst input = JSON.parse(require('fs').readFileSync('/dev/stdin','utf8'));\nconst file = input.file || input.filePath || '';\nconsole.log('[contract-guard] File saved:', file);\n\" 2>/dev/null || true\n\ncd \\\"$(dirname \\\"$0\\\")/../..\\\" 2>/dev/null || cd /d/Siva/Books/CAREER/HACKATHON/KithWealAI 2>/dev/null || true\n\necho \"[contract-guard] Running schema validation tests...\"\nnpx vitest run --reporter=verbose packages/shared-contracts/tests 2>&1\n\necho \"[contract-guard] Running fixture compatibility checks...\"\nnpx vitest run --reporter=verbose packages/shared-contracts/tests/fixtures 2>&1\n\nexit_code=$?\nif [ $exit_code -ne 0 ]; then\n  echo \"[contract-guard] FAIL: Contract schema or fixture check failed. Drift detected.\" >&2\n  exit 2\nfi\necho \"[contract-guard] PASS: All contract schemas and fixtures are consistent.\""
+      }
+    }
+  ]
+}

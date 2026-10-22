@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "MCP Guard",
+      "trigger": "PostFileSave",
+      "description": "When MCP server files change, run MCP transport tests, tool response contract tests, and payload snapshots. Ensures every tool returns the McpToolResponse envelope and no HTTP 500s reach the client.",
+      "matcher": "src[/\\\\]mcp[/\\\\].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "echo \"[mcp-guard] MCP file changed — running transport and tool contract tests...\"\n\nnpx vitest run --reporter=verbose \\\n  packages/mcp-server/tests/unit/schemas.test.ts \\\n  packages/mcp-server/tests/unit/toolContracts.test.ts 2>&1\ntransport_exit=$?\n\necho \"[mcp-guard] Running tool response snapshot tests...\"\nnpx vitest run --reporter=verbose \\\n  packages/mcp-server/tests/unit/toolSnapshots.test.ts 2>&1\nsnapshot_exit=$?\n\nif [ $transport_exit -ne 0 ] || [ $snapshot_exit -ne 0 ]; then\n  echo \"[mcp-guard] FAIL: MCP transport, contract, or snapshot test failed.\" >&2\n  echo \"[mcp-guard] Check that every tool response includes 'voice', 'data', and 'epistemicSummary' fields.\" >&2\n  echo \"[mcp-guard] Check that no tool returns HTTP 500 — errors must be HTTP 200 with { error: true } in data.\" >&2\n  exit 2\nfi\necho \"[mcp-guard] PASS: MCP transport, tool contracts, and customer-facing payload snapshots all green.\""
+      }
+    }
+  ]
+}

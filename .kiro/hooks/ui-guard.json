@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "UI Guard",
+      "trigger": "PostFileSave",
+      "description": "When simulator UI files change, run component tests, accessibility checks, and verify no MCP tool names or JSON field names have leaked into user-facing copy.",
+      "matcher": "src[/\\\\]ui[/\\\\].*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "echo \"[ui-guard] UI file changed — running component tests and accessibility checks...\"\n\nnpx vitest run --reporter=verbose \\\n  packages/simulator-ui/tests/components 2>&1\ncomponent_exit=$?\n\necho \"[ui-guard] Running accessibility checks via axe...\"\nnpx vitest run --reporter=verbose \\\n  packages/simulator-ui/tests/accessibility 2>&1\na11y_exit=$?\n\necho \"[ui-guard] Checking for leaked developer protocol jargon in user-facing copy...\"\n# grep returns 0 (found) if jargon found — we want exit 1 in that case\nJARGON_PATTERNS=\"openMission|advanceMission|closeMission|escalateMission|replanMeal|recordMealDecision|escalateCare|remindMedication|McpToolResponse|missionClass|requestId|covenantVersion|factType|epistemicSummary|TRIAGING|ESCALATED\"\nJARGON_FOUND=$(grep -rE \"$JARGON_PATTERNS\" packages/simulator-ui/src/components packages/simulator-ui/src/pages 2>/dev/null | grep -v \"//.*\" | grep -v \"aria-label\" | grep -v \"\\.test\\.\" | head -5)\n\nif [ -n \"$JARGON_FOUND\" ]; then\n  echo \"[ui-guard] FAIL: Developer protocol jargon found in user-facing component copy:\" >&2\n  echo \"$JARGON_FOUND\" >&2\n  echo \"[ui-guard] Use household-natural language. See design.md §10.1 UI contract.\" >&2\n  exit 2\nfi\n\nif [ $component_exit -ne 0 ] || [ $a11y_exit -ne 0 ]; then\n  echo \"[ui-guard] FAIL: Component or accessibility test failed.\" >&2\n  exit 2\nfi\necho \"[ui-guard] PASS: Components, accessibility, and jargon checks all green.\""
+      }
+    }
+  ]
+}

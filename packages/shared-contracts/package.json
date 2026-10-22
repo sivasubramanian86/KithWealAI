@@ -1,0 +1,11 @@
+{
+  "name": "@kithweal/shared-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@kithweal/household-covenant-schema": "^0.1.0",
+    "zod": "^4.1.12"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "kithwealai-covenant-engine",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "predev": "npm run build --workspace @kithweal/household-covenant-schema",
+    "predev:server": "npm run build --workspace @kithweal/household-covenant-schema",
+    "predev:simulator": "npm run build --workspace @kithweal/household-covenant-schema",
+    "dev": "concurrently -k \"npm run dev --workspace @kithweal/mcp-server\" \"npm run dev --workspace @kithweal/simulator-ui\"",
+    "dev:server": "npm run dev --workspace @kithweal/mcp-server",
+    "dev:simulator": "npm run dev --workspace @kithweal/simulator-ui",
+    "prebuild": "npm run build --workspace @kithweal/household-covenant-schema",
+    "build": "npm run build --workspaces --if-present",
+    "pretest": "npm run build --workspace @kithweal/household-covenant-schema",
+    "test": "vitest run",
+    "pretest:e2e": "npm run build --workspace @kithweal/household-covenant-schema",
+    "test:e2e": "npm run test:e2e --workspace @kithweal/simulator-ui",
+    "lint": "eslint .",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,css,html,json}\" \"*.{json,md,js}\"",
+    "format:check": "prettier --check \"packages/**/*.{ts,tsx,css,html,json}\" \"*.{json,md,js}\"",
+    "pretypecheck": "npm run build --workspace @kithweal/household-covenant-schema",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vitest": "^4.0.8",
+    "@vitejs/plugin-react": "^5.2.0",
+    "vite": "^7.3.7"
+  }
+}

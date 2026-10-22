@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Policy Guard",
+      "trigger": "PostFileSave",
+      "description": "When policy or state machine files change, runs unit tests for covenant compilation, mission transitions, burden balancing, meal-path ranking, and escalation logic. Fails build if any test regresses.",
+      "matcher": "src[/\\\\](policy|state)[/\\\\].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd /d/Siva/Books/CAREER/HACKATHON/KithWealAI 2>/dev/null || true\n\necho \"[policy-guard] Policy or state file changed — running policy unit tests...\"\n\nnpx vitest run --reporter=verbose \\\n  packages/mcp-server/tests/unit/covenantEngine.test.ts \\\n  packages/mcp-server/tests/unit/covenantValidator.test.ts \\\n  packages/mcp-server/tests/unit/missionStateMachine.test.ts \\\n  packages/mcp-server/tests/unit/burdenBalancer.test.ts \\\n  packages/mcp-server/tests/unit/mealPeaceEngine.test.ts \\\n  packages/mcp-server/tests/unit/replayEngine.test.ts 2>&1\n\nexit_code=$?\nif [ $exit_code -ne 0 ]; then\n  echo \"[policy-guard] FAIL: One or more policy unit tests failed.\" >&2\n  exit 2\nfi\necho \"[policy-guard] PASS: Covenant compilation, mission transitions, burden balancing, meal-path ranking, and escalation logic tests all green.\""
+      }
+    }
+  ]
+}
