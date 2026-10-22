@@ -6,7 +6,7 @@
 
 A small standalone TypeScript package and example app for writing, validating, and replaying household covenant scenarios locally. It should help other builders create explainable household coordination experiences without requiring KithWealAI's hosted service, AWS account, model key, or MCP client.
 
-**Status:** A workspace companion scaffold now exists at `packages/household-covenant-schema`, with MIT package metadata/license, canonical covenant and mission schemas, deterministic replay verification, tests, and a consumer README. It is not a separate public repository or registry release. Review copyright/contributor rights before publishing; this plan is not evidence of an external OSS contribution.
+**Status:** Published as a standalone public MIT-licensed GitHub repository at [https://github.com/sivasubramanian86/household-covenant-schema](https://github.com/sivasubramanian86/household-covenant-schema) on 2026-10-22. Contains canonical covenant and mission schemas, deterministic replay verification, test suite, and consumer README with zero AWS/cloud runtime dependencies. Ready for Devpost Open Source Mini-Challenge submission.
 
 ## MVP contents
 
