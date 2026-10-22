@@ -37,7 +37,10 @@ async function request(
   notification = false,
 ): Promise<unknown> {
   const id = notification ? undefined : ++nextRequestId;
-  const response = await fetch("/mcp", {
+  const endpoint =
+    (import.meta as { env?: { VITE_MCP_URL?: string } }).env?.VITE_MCP_URL ??
+    "/mcp";
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",

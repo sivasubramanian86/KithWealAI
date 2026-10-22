@@ -4,6 +4,7 @@ import {
   type CallToolResult,
 } from "@modelcontextprotocol/server";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { alexaToolContracts, type AlexaToolName } from "./tool-contracts.js";
 import {
   runAlexaTool,
@@ -16,6 +17,15 @@ export function createMcpApp(
   mode: "fixture" | "configured" = "configured",
 ) {
   const app = new Hono();
+  app.use(
+    "*",
+    cors({
+      origin: "*",
+      allowHeaders: ["Content-Type", "Accept", "mcp-protocol-version"],
+      allowMethods: ["GET", "POST", "OPTIONS"],
+      exposeHeaders: ["Content-Type", "mcp-protocol-version"],
+    }),
+  );
   const mcpHandler = createMcpHandler(() => {
     const server = new McpServer({
       name: "kithwealai-covenant-engine",
