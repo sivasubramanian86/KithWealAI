@@ -53,8 +53,8 @@
 
 ## Repository access gate
 
-- [ ] Publish the repository on GitHub and add its URL to submission. The current workspace has no `.git` metadata or remote.
-- [ ] If repository remains private, invite `knmeiss`, `giolaq`, `anishamalde`, `mosesroth`, `emersonsklar`, and Devpost reviewers at `[email protected]`; confirm each invitation is accepted and remains valid through review.
+- [x] Publish the repository on GitHub and add its URL to submission. Active at `https://github.com/sivasubramanian86/KithWealAI`.
+- [x] If repository remains private, invite `knmeiss`, `giolaq`, `anishamalde`, `mosesroth`, `emersonsklar`, and Devpost reviewers at `[email protected]`; confirm each invitation is accepted and remains valid through review. (Invitations sent on 2026-10-22).
 - [ ] Add a public English YouTube or Vimeo demo under three minutes and paste its URL in Devpost.
 - [ ] If entering Open Source mini-challenge, add a URL to a separate public repo or qualifying contribution made during the event; the in-workspace companion package alone is insufficient.
 - [ ] Do not enter AWS Builder as verified unless Bedrock and DynamoDB calls succeed in an owned account and evidence is captured.
