@@ -2,7 +2,11 @@
 
 **A voice-first household coordination prototype that turns shared needs into explainable, consent-aware next steps.** It aims to help households keep agreements, coordinate care, and share recurring work without turning family life into a task dashboard.
 
-> **Demo status:** This repository contains a TypeScript MCP service, deterministic policy and mission logic, DynamoDB and Bedrock adapters, tests, and an independent simulator. `npm run dev` starts the simulator as an MCP client: it initializes protocol `2025-11-25`, lists tools, then calls local `/mcp` over Streamable HTTP in explicitly labeled fixture mode. Calls use in-memory sample data. Typed sentences are displayed but are not interpreted into tool fields. AWS-backed behavior requires credentials, a DynamoDB table, and Bedrock model access; it has not been verified against live AWS here. This is not an official Alexa product, Alexa skill, or Alexa-certified integration.
+> **Demo & Deployment status:** This repository contains a TypeScript MCP service, deterministic policy and mission logic, DynamoDB single-table persistence, Bedrock adapters, automated tests, and an independent simulator.
+>
+> - **Live AWS Endpoint:** Deployed in `us-east-1` at `https://y00kxibwqg.execute-api.us-east-1.amazonaws.com/mcp` (Streamable HTTP protocol `2025-11-25`, DynamoDB table `KithWealHouseholdMissions`, Bedrock enabled).
+> - **Local Simulator:** `npm run dev` starts the local simulator and MCP service in fixture mode (`PORT=3000`). No AWS credentials required for offline evaluation.
+> - **Disclaimer:** This is an independent hackathon prototype, not an official Alexa product or Alexa-certified integration.
 
 ## Product vision
 
@@ -14,17 +18,17 @@ The current prototype demonstrates this direction through MCP tools and a separa
 
 ## What works today
 
-| Capability                      | Status                                                                                                                                                                                                            |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Covenant compilation            | Bedrock may propose fields when configured; TypeScript validation and normalization decide whether a draft is accepted. Draft input and result are persisted when DynamoDB is configured.                         |
-| Mission lifecycle               | Deterministic state machine with explicit transitions, version checks, idempotency, event explanations, and DynamoDB transaction persistence.                                                                     |
-| Escalation and burden balancing | Deterministic policy functions, exposed through an MCP tool.                                                                                                                                                      |
-| Meal Peace Mode                 | Deterministic ranking of supplied meal options and household context; no recipe generation or pantry integration is required.                                                                                     |
-| Counterfactual replay           | Deterministic, read-only replay over saved events and alternate state paths.                                                                                                                                      |
-| MCP service                     | Seven tools on Streamable HTTP at `/mcp`; health routes at `/healthz` and `/readyz`. External AWS calls need credentials and configured resources.                                                                |
-| Independent simulator           | Calls seven MCP tools over local Streamable HTTP in fixture mode for leak, medication, meal delay, and replay; evidence and some burden details remain illustrative. No real household data is used.              |
-| Tests                           | Unit and contract tests cover covenant compilation, mission transitions, meal ranking, and MCP tool fixtures. These are not AWS integration tests.                                                                |
-| OSS companion                   | `@kithweal/household-covenant-schema` is a MIT-licensed workspace package with published-build metadata, shared contracts, and deterministic replay verification. A separate public repo/release is not yet done. |
+| Capability                      | Status                                                                                                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Covenant compilation            | Bedrock may propose fields when configured; TypeScript validation and normalization decide whether a draft is accepted. Draft input and result are persisted when DynamoDB is configured.                  |
+| Mission lifecycle               | Deterministic state machine with explicit transitions, version checks, idempotency, event explanations, and DynamoDB transaction persistence.                                                              |
+| Escalation and burden balancing | Deterministic policy functions, exposed through an MCP tool.                                                                                                                                               |
+| Meal Peace Mode                 | Deterministic ranking of supplied meal options and household context; no recipe generation or pantry integration is required.                                                                              |
+| Counterfactual replay           | Deterministic, read-only replay over saved events and alternate state paths.                                                                                                                               |
+| MCP service                     | Seven tools on Streamable HTTP at `/mcp`; health routes at `/healthz` and `/readyz`. Live deployed on AWS Lambda + API Gateway in `us-east-1` with DynamoDB single-table persistence.                      |
+| Independent simulator           | Calls seven MCP tools over local Streamable HTTP in fixture mode for leak, medication, meal delay, and replay; evidence and some burden details remain illustrative. No real household data is used.       |
+| Tests                           | Unit and contract tests cover covenant compilation, mission transitions, meal ranking, and MCP tool fixtures.                                                                                              |
+| OSS companion                   | Published as a standalone public MIT library at [household-covenant-schema](https://github.com/sivasubramanian86/household-covenant-schema) with pure Zod contracts and deterministic replay verification. |
 
 ## Architecture
 

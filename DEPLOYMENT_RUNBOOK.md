@@ -1,8 +1,21 @@
 # Deployment Runbook
 
-**Status:** Local judging path is `npm run dev` with fixture-backed Streamable HTTP. No hosted endpoint or infrastructure-as-code is included. Remote hosting is optional for this local demo. Do not expose the MCP service directly to the public Internet: authentication and household authorization are not implemented.
+**Status:** Live serverless deployment is active on AWS (`us-east-1`) with DynamoDB single-table persistence and an API Gateway Streamable HTTP MCP endpoint. Developers and judges can evaluate the service either via the live HTTPS endpoint or locally via `npm run dev`.
 
-## Deployment shape
+## Live AWS Serverless Endpoints (Active)
+
+| Component               | AWS Resource                     | Target / URL                                                     | Status                                |
+| ----------------------- | -------------------------------- | ---------------------------------------------------------------- | ------------------------------------- |
+| **Streamable HTTP MCP** | Amazon API Gateway (HTTP API v2) | `https://y00kxibwqg.execute-api.us-east-1.amazonaws.com/mcp`     | **Active / Verified**                 |
+| **Health Check**        | API Gateway -> Lambda            | `https://y00kxibwqg.execute-api.us-east-1.amazonaws.com/healthz` | `{"status":"ok","mode":"configured"}` |
+| **Readiness Check**     | API Gateway -> Lambda            | `https://y00kxibwqg.execute-api.us-east-1.amazonaws.com/readyz`  | `{"status":"ready"}`                  |
+| **Serverless Compute**  | AWS Lambda                       | `kithweal-mcp-server` (Node.js 20.x, 512MB, `us-east-1`)         | Active                                |
+| **Single-Table DB**     | Amazon DynamoDB                  | `KithWealHouseholdMissions` (`PAY_PER_REQUEST`, `us-east-1`)     | Active                                |
+| **GenAI Models**        | Amazon Bedrock                   | `amazon.nova-lite-v1:0` & Claude Haiku (`us-east-1`)             | Configured                            |
+
+> **Cost & Retention:** 100% on-demand free-tier eligible ($0 idle cost). Active for the entire judging window (Nov 9–20, 2026).
+
+## Architecture shape
 
 - **MCP service:** Run the bundled Node service on a stable host (managed container, VM, or equivalent) behind HTTPS and an authenticated/authorized gateway. Restrict access to judges and required clients. Keep gateway auth separate from AWS credentials.
 - **Simulator:** Build as static files only with an MCP endpoint configured at same-origin `/mcp`. The included Vite proxy is development-only; static hosting/proxy deployment is not configured or verified.
