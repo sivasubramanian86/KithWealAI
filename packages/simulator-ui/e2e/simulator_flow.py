@@ -1,12 +1,11 @@
 import os
+from pathlib import Path
 import subprocess  # nosec B404
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE_URL = "http://127.0.0.1:4173"
@@ -14,7 +13,7 @@ MCP_URL = "http://127.0.0.1:3000/healthz"
 
 
 def wait_for_url(process: subprocess.Popen[bytes], url: str, label: str) -> None:
-    if not (url.startswith("http://127.0.0.1:") or url.startswith("http://localhost:")):
+    if not url.startswith(("http://127.0.0.1:", "http://localhost:")):
         raise ValueError("Untrusted URL target")
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:

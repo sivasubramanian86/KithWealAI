@@ -8,6 +8,8 @@
 
 Households express agreements in ordinary language. The system can propose a structured covenant, check it against deterministic safety and completeness rules, and use the accepted rules to guide small household missions. Every suggestion should explain what was said, which agreement applied, what evidence informed the choice, and what remains uncertain. A person can pause, decline, or change course.
 
+![KithWealAI Household User Journey and System Flow](docs/images/kithweal_user_journey.jpg)
+
 The current prototype demonstrates this direction through MCP tools and a separate simulator. A compiled covenant remains a **draft**; this repository does not implement household approval and activation UI.
 
 ## What works today
@@ -25,6 +27,8 @@ The current prototype demonstrates this direction through MCP tools and a separa
 | OSS companion                   | `@kithweal/household-covenant-schema` is a MIT-licensed workspace package with published-build metadata, shared contracts, and deterministic replay verification. A separate public repo/release is not yet done. |
 
 ## Architecture
+
+![KithWealAI AWS Architecture Overview](docs/images/kithweal_aws_architecture.jpg)
 
 ```mermaid
 flowchart LR
