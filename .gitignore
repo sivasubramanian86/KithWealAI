@@ -8,3 +8,14 @@ __pycache__/
 Thumbs.db
 .env*
 !.env.example
+
+# Local demo recording assets (never committed to git)
+scratch/
+demo_audio/
+demo_video/
+record_demo_video*.py
+generate_demo_audio*.py
+*.wav
+*.mp4
+*.webm
+
