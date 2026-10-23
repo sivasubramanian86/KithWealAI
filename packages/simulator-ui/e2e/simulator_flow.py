@@ -1,5 +1,5 @@
 import os
-import subprocess
+import subprocess  # nosec B404
 import time
 import urllib.error
 import urllib.request
@@ -14,12 +14,14 @@ MCP_URL = "http://127.0.0.1:3000/healthz"
 
 
 def wait_for_url(process: subprocess.Popen[bytes], url: str, label: str) -> None:
+    if not (url.startswith("http://127.0.0.1:") or url.startswith("http://localhost:")):
+        raise ValueError("Untrusted URL target")
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError("Simulator dev server exited before becoming ready")
         try:
-            urllib.request.urlopen(url, timeout=1).close()
+            urllib.request.urlopen(url, timeout=1).close()  # nosec B310
             return
         except (urllib.error.URLError, TimeoutError):
             time.sleep(0.25)
@@ -37,13 +39,13 @@ def stop(process: subprocess.Popen[bytes]) -> None:
 
 def main() -> None:
     npm = "npm.cmd" if os.name == "nt" else "npm"
-    mcp_server = subprocess.Popen(
+    mcp_server = subprocess.Popen(  # nosec B603
         [npm, "run", "dev", "--workspace", "@kithweal/mcp-server"],
         cwd=ROOT,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.STDOUT,
     )
-    simulator = subprocess.Popen(
+    simulator = subprocess.Popen(  # nosec B603
         [
             npm,
             "run",
