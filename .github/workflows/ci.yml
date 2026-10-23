@@ -10,13 +10,37 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test -- --pool=threads --maxWorkers=1
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python security linters
+        run: pip install ruff bandit
+      - name: Gitleaks Secret Audit
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Node dependencies
+        run: npm ci
+      - name: npm Audit (High/Critical)
+        run: npm audit --audit-level=high
+      - name: Python Ruff Linter
+        run: ruff check packages/simulator-ui/e2e/
+      - name: Python Bandit Security Scan
+        run: bandit -r packages/simulator-ui/e2e/
+      - name: Contract & Unit Tests
+        run: npm test -- --pool=threads --maxWorkers=1
+      - name: TypeScript Typecheck
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier Format Check
+        run: npm run format:check
+      - name: Monorepo Build
+        run: npm run build
+
