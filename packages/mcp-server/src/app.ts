@@ -47,13 +47,9 @@ export function createMcpApp(
         },
       );
     };
-    register("create_covenant");
-    register("get_active_missions");
-    register("triage_kitchen_leak");
-    register("confirm_medication_taken");
-    register("evaluate_escalation");
-    register("replan_family_meal");
-    register("replay_covenant_scenario");
+    for (const name of Object.keys(alexaToolContracts) as AlexaToolName[]) {
+      register(name);
+    }
     return server;
   });
 

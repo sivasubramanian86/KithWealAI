@@ -218,6 +218,15 @@ export const toolInputFixtures = {
     missionId: "med-mission-1",
     alternatePath: {},
   },
+  audit_household_burden: {
+    familyId: "family-1",
+    lookbackDays: 7,
+  },
+  generate_caregiver_handover: {
+    familyId: "family-1",
+    careRecipientId: "recipient-1",
+    lookbackHours: 12,
+  },
 } as const;
 
 export function createFixtureDependencies(): AlexaToolDependencies {

@@ -9,9 +9,11 @@ import {
 describe("Alexa+ household tools", () => {
   it("exposes all requested tool contracts", () => {
     expect(Object.keys(alexaToolContracts).sort()).toEqual([
+      "audit_household_burden",
       "confirm_medication_taken",
       "create_covenant",
       "evaluate_escalation",
+      "generate_caregiver_handover",
       "get_active_missions",
       "replan_family_meal",
       "replay_covenant_scenario",

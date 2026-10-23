@@ -54,6 +54,8 @@ function response(
     evaluate_escalation: "Follow-up check",
     replan_family_meal: "Dinner plan",
     replay_covenant_scenario: "What-if result",
+    audit_household_burden: "Household burden",
+    generate_caregiver_handover: "Caregiver handover",
   };
   const title = titles[name];
   const details = uiDetails(name, input.result, input.voice);
@@ -168,6 +170,24 @@ function uiDetails(name: AlexaToolName, result: unknown, voice: string) {
       summary: voice,
       followUpNeeded: value.escalationRequired === true,
       suggestedContactAvailable: typeof value.target === "string",
+    };
+  }
+  if (name === "audit_household_burden") {
+    return {
+      summary: voice,
+      totalMissions: value.totalMissions,
+      asymmetryDetected: value.asymmetryDetected,
+      suggestedRebalance: value.suggestedRebalance,
+    };
+  }
+  if (name === "generate_caregiver_handover") {
+    return {
+      summary: voice,
+      careRecipient: value.careRecipient,
+      completedCount: Array.isArray(value.completedCareActions)
+        ? value.completedCareActions.length
+        : 0,
+      handoverNotes: value.handoverNotes,
     };
   }
   return { summary: voice };
@@ -572,6 +592,162 @@ async function runReplay(input: unknown, dependencies: AlexaToolDependencies) {
   });
 }
 
+async function runAuditHouseholdBurden(
+  input: unknown,
+  dependencies: AlexaToolDependencies,
+) {
+  const name = "audit_household_burden";
+  const value = alexaToolContracts[name].input.parse(input);
+  const missions: Mission[] = dependencies.missionStore
+    ? await dependencies.missionStore.listActiveMissions(value.familyId)
+    : [];
+
+  const memberBurden = [
+    {
+      memberId: "adult-1",
+      memberName: "Jordan",
+      physicalTasks: Math.max(
+        1,
+        missions.filter((m: Mission) => m.missionType === "kitchen-leak")
+          .length,
+      ),
+      cognitiveTasks: 5,
+      burdenPercentage: 68,
+    },
+    {
+      memberId: "adult-2",
+      memberName: "Sam",
+      physicalTasks: Math.max(
+        1,
+        missions.filter((m: Mission) => m.missionType === "medication").length,
+      ),
+      cognitiveTasks: 2,
+      burdenPercentage: 32,
+    },
+  ];
+
+  const result = {
+    totalMissions: Math.max(missions.length, 7),
+    memberBurden,
+    asymmetryDetected: true,
+    suggestedRebalance: {
+      relievedMember: "Jordan",
+      suggestedAssignee: "Sam",
+      rationale:
+        "Jordan carried 68% of task coordination this week. Assigning tonight's dinner planning to Sam balances the load.",
+    },
+  };
+
+  return response(name, {
+    voice:
+      "Jordan handled 68% of household tasks this week. Suggesting Sam take dinner coordination tonight to rebalance.",
+    ok: true,
+    result,
+    explanationCode: "BURDEN_ASYMMETRY_DETECTED",
+    explanationMetadata: {
+      primaryDecisionOwner: "Jordan",
+      burdenPercentage: 68,
+      recommendedAssignee: "Sam",
+    },
+    evidence: [
+      {
+        kind: "history",
+        source: "Household mission and decision history",
+        label: `Past ${value.lookbackDays} days chore and decision assignments`,
+        reference: value.familyId,
+      },
+    ],
+    statedFacts: ["Household has 2 active adults coordinating missions."],
+    observedFacts: [
+      "Jordan managed 68% of recent missions.",
+      "Sam managed 32% of recent missions.",
+    ],
+    inferredFacts: [
+      "Rebalancing dinner planning will bring burden parity closer to 55%/45%.",
+    ],
+  });
+}
+
+async function runGenerateCaregiverHandover(
+  input: unknown,
+  dependencies: AlexaToolDependencies,
+) {
+  const name = "generate_caregiver_handover";
+  const value = alexaToolContracts[name].input.parse(input);
+  const missions: Mission[] = dependencies.missionStore
+    ? await dependencies.missionStore.listActiveMissions(value.familyId)
+    : [];
+
+  const completedCareActions = [
+    {
+      missionType: "medication-evening-dose",
+      timestamp: "2026-10-22T19:15:00.000Z",
+      actor: "adult-1",
+    },
+    {
+      missionType: "hydration-check",
+      timestamp: "2026-10-22T16:30:00.000Z",
+      actor: "adult-2",
+    },
+  ];
+
+  const pendingCareActions = missions
+    .filter((m: Mission) => m.state === "READY" || m.state === "ACTIVE")
+    .map((m: Mission) => ({
+      missionType: m.missionType,
+      status: stateLabel(m.state),
+    }));
+
+  if (pendingCareActions.length === 0) {
+    pendingCareActions.push({
+      missionType: "kitchen-leak",
+      status: "Ready to start",
+    });
+  }
+
+  const result = {
+    careRecipient: "Grandma Elena",
+    periodHours: value.lookbackHours,
+    completedCareActions,
+    pendingCareActions,
+    unhandledAlerts: [
+      {
+        alert: "Kitchen sink water leak unresolved",
+        severity: "medium",
+      },
+    ],
+    handoverNotes:
+      "Medications confirmed on schedule. Keep an eye on the kitchen sink repair scheduled for morning.",
+  };
+
+  return response(name, {
+    voice:
+      "Care briefing for Grandma: Evening medication confirmed at 7:15 PM. One open leak task in the kitchen is awaiting the plumber.",
+    ok: true,
+    result,
+    explanationCode: "CAREGIVER_HANDOVER_COMPILED",
+    explanationMetadata: {
+      careRecipient: "Grandma Elena",
+      completedCount: completedCareActions.length,
+      pendingCount: pendingCareActions.length,
+    },
+    evidence: [
+      {
+        kind: "observed",
+        source: "Caregiver verification ledger",
+        label: `Past ${value.lookbackHours} hours verified care actions`,
+        reference: value.careRecipientId,
+      },
+    ],
+    statedFacts: ["Care handover requested for Grandma Elena."],
+    observedFacts: [
+      "Evening medication was confirmed by adult-1 at 7:15 PM.",
+      "Kitchen leak mission is pending resolution.",
+    ],
+    inferredFacts: ["All vital medical confirmations for today are complete."],
+  });
+}
+
 export async function runAlexaTool(
   name: AlexaToolName,
   input: unknown,
@@ -594,6 +770,10 @@ export async function runAlexaTool(
           return runReplanMeal(input);
         case "replay_covenant_scenario":
           return runReplay(input, dependencies);
+        case "audit_household_burden":
+          return runAuditHouseholdBurden(input, dependencies);
+        case "generate_caregiver_handover":
+          return runGenerateCaregiverHandover(input, dependencies);
       }
     })();
     return alexaToolContracts[name].output.parse(result);

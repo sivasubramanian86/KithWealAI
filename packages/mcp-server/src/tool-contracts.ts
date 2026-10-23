@@ -194,6 +194,71 @@ const replayResultSchema = z.object({
   events: z.array(MissionEventSchema),
 });
 
+export const auditHouseholdBurdenInputSchema = z
+  .object({
+    familyId: z.string().min(1),
+    lookbackDays: z.number().int().min(1).max(30).default(7),
+  })
+  .strict();
+
+export const householdBurdenResultSchema = z
+  .object({
+    totalMissions: z.number().int().nonnegative(),
+    memberBurden: z.array(
+      z.object({
+        memberId: z.string().min(1),
+        memberName: z.string().min(1),
+        physicalTasks: z.number().int().nonnegative(),
+        cognitiveTasks: z.number().int().nonnegative(),
+        burdenPercentage: z.number().min(0).max(100),
+      }),
+    ),
+    asymmetryDetected: z.boolean(),
+    suggestedRebalance: z
+      .object({
+        relievedMember: z.string().min(1),
+        suggestedAssignee: z.string().min(1),
+        rationale: z.string().min(1),
+      })
+      .optional(),
+  })
+  .strict();
+
+export const generateCaregiverHandoverInputSchema = z
+  .object({
+    familyId: z.string().min(1),
+    careRecipientId: z.string().min(1),
+    lookbackHours: z.number().int().min(1).max(48).default(12),
+  })
+  .strict();
+
+export const caregiverHandoverResultSchema = z
+  .object({
+    careRecipient: z.string().min(1),
+    periodHours: z.number().int().positive(),
+    completedCareActions: z.array(
+      z.object({
+        missionType: z.string().min(1),
+        timestamp: z.string().min(1),
+        actor: z.string().min(1),
+      }),
+    ),
+    pendingCareActions: z.array(
+      z.object({
+        missionType: z.string().min(1),
+        status: z.string().min(1),
+      }),
+    ),
+    unhandledAlerts: z.array(
+      z.object({
+        alert: z.string().min(1),
+        severity: z.string().min(1),
+      }),
+    ),
+    handoverNotes: z.string().min(1),
+  })
+  .strict();
+
 export const alexaToolContracts = {
   create_covenant: {
     description:
@@ -266,6 +331,28 @@ export const alexaToolContracts = {
       "Compare an alternate household rule against a saved mission history without changing the live task.",
     input: replayCovenantScenarioInputSchema,
     output: responseSchema(replayResultSchema),
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
+  },
+  audit_household_burden: {
+    description:
+      "Audit physical and mental chore burden distribution across household members to prevent burnout and suggest fair rotations.",
+    input: auditHouseholdBurdenInputSchema,
+    output: responseSchema(householdBurdenResultSchema),
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
+  },
+  generate_caregiver_handover: {
+    description:
+      "Generate an explainable caregiving shift handover briefing summarizing medication confirmations, vital checks, and active tasks.",
+    input: generateCaregiverHandoverInputSchema,
+    output: responseSchema(caregiverHandoverResultSchema),
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
