@@ -469,30 +469,32 @@ function App() {
               </button>
             </form>
             <div
+              className="quick-actions-bar"
               style={{
                 display: "flex",
                 gap: "10px",
-                marginTop: "12px",
+                marginTop: "14px",
                 flexWrap: "wrap",
                 alignItems: "center",
               }}
             >
               <button
-                className="card-link"
+                className="action-pill-btn"
                 type="button"
                 disabled={busy}
                 onClick={() => void submitNeed(active.need)}
               >
-                Run {active.title} tool <span aria-hidden="true">→</span>
+                <span className="pill-dot">✦</span> Run {active.title} tool{" "}
+                <span aria-hidden="true">→</span>
               </button>
               {scenario === "medication" && conversation.length > 0 && (
                 <button
-                  className="card-link"
+                  className="action-pill-btn secondary"
                   type="button"
                   disabled={busy}
                   onClick={() => void confirmMedication()}
                 >
-                  Record that the dose was taken{" "}
+                  <span className="pill-dot">✓</span> Record dose taken{" "}
                   <span aria-hidden="true">→</span>
                 </button>
               )}
