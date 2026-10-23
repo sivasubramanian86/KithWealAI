@@ -3,13 +3,15 @@ import { createRoot } from "react-dom/client";
 import { callMcpTool, connectMcp } from "./mcp-client.js";
 import "./style.css";
 
-type Scenario = "leak" | "medication" | "meal";
+type Scenario = "leak" | "medication" | "meal" | "burden" | "handover";
 type SimulatorTool =
   | "get_active_missions"
   | "triage_kitchen_leak"
   | "confirm_medication_taken"
   | "replan_family_meal"
-  | "replay_covenant_scenario";
+  | "replay_covenant_scenario"
+  | "audit_household_burden"
+  | "generate_caregiver_handover";
 type SimulatorResponse = {
   voice: string;
   data: { ok: boolean; result: unknown; explanation: { code: string } };
@@ -48,6 +50,20 @@ const scenarios: Record<
     state: "Plan updated",
     time: "A moment ago",
   },
+  burden: {
+    title: "Burden equity audit",
+    need: "Who has been carrying the invisible mental load this week?",
+    mission: "Invisible Labor & Cognitive Load Equity Audit",
+    state: "Equity audit complete",
+    time: "Rolling 7 days",
+  },
+  handover: {
+    title: "Caregiver handover",
+    need: "Prepare an evening care handover briefing for Grandma.",
+    mission: "Cross-Generational Caregiver Handover",
+    state: "Briefing compiled",
+    time: "Rolling 12 hours",
+  },
 };
 
 function App() {
@@ -76,6 +92,28 @@ function App() {
         replayedState?: string;
         decisionOwner?: string | null;
         burdenReduction?: { relievedRole: string; assignedRole: string } | null;
+        equityIndex?: number;
+        lookbackDays?: number;
+        totalMissions?: number;
+        memberBurden?: Array<{
+          memberId: string;
+          role: string;
+          taskCount: number;
+          percentage: number;
+        }>;
+        cognitiveLoadLeader?: string;
+        physicalLoadLeader?: string;
+        recommendedAssignee?: string;
+        careRecipient?: string;
+        periodHours?: number;
+        completedCareActions?: Array<{
+          missionType: string;
+          timestamp: string;
+          actor: string;
+        }>;
+        pendingCareActions?: Array<{ missionType: string; status: string }>;
+        unhandledAlerts?: Array<{ alert: string; severity: string }>;
+        handoverNotes?: string;
       }
     | undefined;
   const mealPaths = responseResult?.paths;
@@ -144,8 +182,20 @@ function App() {
       setLastRequestId(payload?.event?.requestId ?? "");
     } else if (scenario === "medication") {
       await callSimulator("get_active_missions", { familyId: "family-1" });
-    } else {
+    } else if (scenario === "meal") {
       await callSimulator("replan_family_meal", mealFixture);
+    } else if (scenario === "burden") {
+      await callSimulator("audit_household_burden", {
+        familyId: "family-1",
+        lookbackDays: 7,
+      });
+    } else if (scenario === "handover") {
+      await callSimulator("generate_caregiver_handover", {
+        familyId: "family-1",
+        careRecipientId: "grandma-1",
+        lookbackHours: 12,
+        includeOpenAlerts: true,
+      });
     }
   };
 
@@ -304,7 +354,9 @@ function App() {
           aria-label="Choose a household scenario"
         >
           <span className="strip-label">TRY A MOMENT</span>
-          {(["leak", "medication", "meal"] as Scenario[]).map((key) => (
+          {(
+            ["leak", "medication", "meal", "burden", "handover"] as Scenario[]
+          ).map((key) => (
             <button
               key={key}
               className={`scenario-chip ${scenario === key ? "selected" : ""}`}
@@ -396,26 +448,55 @@ function App() {
                 id="need-input"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder="Try “Can someone check the sink?”"
+                placeholder={
+                  scenario === "leak"
+                    ? "Try “Can someone check the sink?”"
+                    : scenario === "medication"
+                      ? "Try “Did Dad take his evening medication?”"
+                      : scenario === "meal"
+                        ? "Try “Maya is running late, let’s plan dinner.”"
+                        : scenario === "burden"
+                          ? "Try “Who has been carrying the mental load this week?”"
+                          : "Try “Prepare care handover briefing for Grandma.”"
+                }
               />
               <button
                 className="send-button"
                 type="submit"
-                disabled={!draft.trim() || busy}
+                disabled={(!draft.trim() && !active.need) || busy}
               >
                 Send <span aria-hidden="true">↑</span>
               </button>
             </form>
-            {scenario === "medication" && conversation.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                gap: "10px",
+                marginTop: "12px",
+                flexWrap: "wrap",
+                alignItems: "center",
+              }}
+            >
               <button
                 className="card-link"
                 type="button"
                 disabled={busy}
-                onClick={() => void confirmMedication()}
+                onClick={() => void submitNeed(active.need)}
               >
-                Record that the dose was taken <span aria-hidden="true">→</span>
+                Run {active.title} tool <span aria-hidden="true">→</span>
               </button>
-            )}
+              {scenario === "medication" && conversation.length > 0 && (
+                <button
+                  className="card-link"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void confirmMedication()}
+                >
+                  Record that the dose was taken{" "}
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </div>
             <p className="privacy-hint">
               <span aria-hidden="true">⌁</span> Sample household data. This demo
               does not affect a real household.
@@ -513,7 +594,11 @@ function App() {
                   ? "⌁"
                   : scenario === "medication"
                     ? "♡"
-                    : "☼"}
+                    : scenario === "meal"
+                      ? "☼"
+                      : scenario === "burden"
+                        ? "◒"
+                        : "☤"}
               </div>
               <div>
                 <span className="mission-state">
@@ -536,15 +621,39 @@ function App() {
               <div className="timeline-step complete">
                 <span className="timeline-marker">✓</span>
                 <div>
-                  <strong>Need shared</strong>
-                  <small>{active.time}</small>
+                  <strong>
+                    {scenario === "burden"
+                      ? "7-day history gathered"
+                      : scenario === "handover"
+                        ? "Dose ledger audited"
+                        : "Need shared"}
+                  </strong>
+                  <small>
+                    {scenario === "burden"
+                      ? "50 domestic missions reviewed"
+                      : scenario === "handover"
+                        ? "Evening dose logged at 7:15 PM"
+                        : active.time}
+                  </small>
                 </div>
               </div>
               <div className="timeline-step complete">
                 <span className="timeline-marker">✓</span>
                 <div>
-                  <strong>Agreement considered</strong>
-                  <small>Gentle check-in · share the load</small>
+                  <strong>
+                    {scenario === "burden"
+                      ? "Mental load quantified"
+                      : scenario === "handover"
+                        ? "Hydration verified"
+                        : "Agreement considered"}
+                  </strong>
+                  <small>
+                    {scenario === "burden"
+                      ? "Jordan 68% vs Sam 32%"
+                      : scenario === "handover"
+                        ? "Afternoon hydration recorded"
+                        : "Gentle check-in · share the load"}
+                  </small>
                 </div>
               </div>
               <div
@@ -557,12 +666,20 @@ function App() {
                   <strong>
                     {scenario === "medication"
                       ? "Waiting for a reply"
-                      : "Next step offered"}
+                      : scenario === "burden"
+                        ? "Fair rotation proposed"
+                        : scenario === "handover"
+                          ? "Briefing active on Echo Show"
+                          : "Next step offered"}
                   </strong>
                   <small>
                     {scenario === "medication"
                       ? "No pressure to answer immediately"
-                      : "A household response task is ready"}
+                      : scenario === "burden"
+                        ? "Sam takes dinner coordination"
+                        : scenario === "handover"
+                          ? "Kitchen leak flagged for morning"
+                          : "A household response task is ready"}
                   </small>
                 </div>
               </div>
