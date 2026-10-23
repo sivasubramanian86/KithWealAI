@@ -1,9 +1,9 @@
 import os
-from pathlib import Path
 import subprocess  # nosec B404
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
