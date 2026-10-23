@@ -27,28 +27,7 @@ The architecture balances low-latency voice execution with formal verification a
 
 ### Request Lifecycle Flow
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor User as Family Member
-  participant Echo as Alexa+ / Echo Device
-  participant APIGW as Amazon API Gateway (HTTP v2)
-  participant Lambda as AWS Lambda (MCP Server)
-  participant Bedrock as Amazon Bedrock (Nova / Claude)
-  participant DDB as Amazon DynamoDB (Single Table)
-
-  User->>Echo: "Did Dad take his evening medication?"
-  Echo->>APIGW: POST /mcp (JSON-RPC tools/call)
-  APIGW->>Lambda: Buffered Event Payload
-  Lambda->>DDB: Query Active Missions (pk = MISSION#..., gsiFamily)
-  DDB-->>Lambda: Active Mission + Event Ledger
-  Lambda->>Bedrock: Structured Intent Proposal (if natural language compilation)
-  Bedrock-->>Lambda: Proposed Contract Draft
-  Lambda->>Lambda: Deterministic State Verification (Zod Contract)
-  Lambda-->>APIGW: Streamable HTTP (Dual Spoken Voice + Echo Show _ui Payload)
-  APIGW-->>Echo: text/event-stream Response
-  Echo->>User: Spoken Voice Response + Visual Checklist Card
-```
+![KithWealAI Request Lifecycle and Execution Flow on AWS](docs/images/kithweal_request_lifecycle.jpg)
 
 ---
 
