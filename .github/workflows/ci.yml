@@ -22,7 +22,7 @@ jobs:
       - name: Install Python security linters
         run: pip install ruff bandit
       - name: Gitleaks Secret Audit
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Node dependencies
