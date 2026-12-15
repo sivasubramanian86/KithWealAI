@@ -29,6 +29,16 @@ export type CompileCovenantResult =
   | { ok: true; draft: CovenantDraft; contract: CovenantContract }
   | { ok: false; draft: CovenantDraft; errors: string[] };
 
+function formatValidationIssues(
+  prefix: string,
+  issues: ReadonlyArray<{ path: PropertyKey[] }>,
+): string[] {
+  return issues.map((issue) => {
+    const path = issue.path.map(String).join(".");
+    return `${prefix}:${path || "root"}`;
+  });
+}
+
 export async function compileCovenant(
   input: CompileCovenantInput,
   dependencies: CompileCovenantDependencies,
@@ -51,10 +61,10 @@ export async function compileCovenant(
       if (result.success) proposal = result.data;
       else {
         errors.push(
-          ...result.error.issues.map((issue) => {
-            const path = issue.path.map(String).join(".");
-            return `MODEL_OUTPUT_INVALID:${path || "root"}`;
-          }),
+          ...formatValidationIssues(
+            "MODEL_OUTPUT_INVALID",
+            result.error.issues,
+          ),
         );
       }
     } catch {
@@ -87,10 +97,10 @@ export async function compileCovenant(
           if (nextContract.success) contract = nextContract.data;
           else {
             errors.push(
-              ...nextContract.error.issues.map((issue) => {
-                const path = issue.path.map(String).join(".");
-                return `NORMALIZED_CONTRACT_INVALID:${path || "root"}`;
-              }),
+              ...formatValidationIssues(
+                "NORMALIZED_CONTRACT_INVALID",
+                nextContract.error.issues,
+              ),
             );
           }
         }

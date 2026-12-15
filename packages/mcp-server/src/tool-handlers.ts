@@ -38,7 +38,7 @@ function response(
     ok: boolean;
     result: unknown;
     explanationCode: string;
-    explanationMetadata?: Record<string, unknown>;
+    explanationMetadata: Record<string, unknown>;
     evidence?: EvidenceItem[];
     statedFacts?: string[];
     observedFacts?: string[];
@@ -64,7 +64,7 @@ function response(
     result: input.result,
     explanation: {
       code: input.explanationCode,
-      metadata: input.explanationMetadata ?? {},
+      metadata: input.explanationMetadata,
     },
     evidence: { items: input.evidence ?? [] },
     epistemicSummary: {
@@ -180,17 +180,14 @@ function uiDetails(name: AlexaToolName, result: unknown, voice: string) {
       suggestedRebalance: value.suggestedRebalance,
     };
   }
-  if (name === "generate_caregiver_handover") {
-    return {
-      summary: voice,
-      careRecipient: value.careRecipient,
-      completedCount: Array.isArray(value.completedCareActions)
-        ? value.completedCareActions.length
-        : 0,
-      handoverNotes: value.handoverNotes,
-    };
-  }
-  return { summary: voice };
+  return {
+    summary: voice,
+    careRecipient: value.careRecipient,
+    completedCount: Array.isArray(value.completedCareActions)
+      ? value.completedCareActions.length
+      : 0,
+    handoverNotes: value.handoverNotes,
+  };
 }
 
 function failure(name: AlexaToolName, reason: string) {

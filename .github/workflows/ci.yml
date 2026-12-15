@@ -33,8 +33,8 @@ jobs:
         run: ruff check packages/simulator-ui/e2e/
       - name: Python Bandit Security Scan
         run: bandit -r packages/simulator-ui/e2e/
-      - name: Contract & Unit Tests
-        run: npm test -- --pool=threads --maxWorkers=1
+      - name: Contract & Unit Tests with 100% Coverage
+        run: npm run test:coverage
       - name: TypeScript Typecheck
         run: npm run typecheck
       - name: ESLint

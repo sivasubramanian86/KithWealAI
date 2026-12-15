@@ -255,8 +255,9 @@ export function normalizeAndValidateCovenant(
     if (!autonomous.includes("ANNOUNCE_MISSION"))
       errors.push("MEDIUM_SENSITIVITY_ANNOUNCEMENT_REQUIRED");
     if (
+      typeof proposal.missionOpenGraceMinutes !== "number" ||
       !Number.isInteger(proposal.missionOpenGraceMinutes) ||
-      (proposal.missionOpenGraceMinutes ?? 0) < 1
+      proposal.missionOpenGraceMinutes < 1
     ) {
       errors.push("MEDIUM_SENSITIVITY_GRACE_REQUIRED");
     }
@@ -340,8 +341,9 @@ export function normalizeAndValidateCovenant(
     errors.push("INVALID_COMPLETION_SEMANTICS");
   if (completion === "timeout-with-no-escalation") {
     if (
+      typeof proposal.completionTimeoutMinutes !== "number" ||
       !Number.isInteger(proposal.completionTimeoutMinutes) ||
-      (proposal.completionTimeoutMinutes ?? 0) < 1
+      proposal.completionTimeoutMinutes < 1
     ) {
       errors.push("COMPLETION_TIMEOUT_REQUIRED");
     }

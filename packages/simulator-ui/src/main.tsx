@@ -189,7 +189,7 @@ function App() {
         familyId: "family-1",
         lookbackDays: 7,
       });
-    } else if (scenario === "handover") {
+    } else {
       await callSimulator("generate_caregiver_handover", {
         familyId: "family-1",
         careRecipientId: "grandma-1",

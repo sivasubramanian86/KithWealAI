@@ -60,6 +60,16 @@ async function callTool(
 
 describe("Streamable HTTP MCP app", () => {
   it("answers health and negotiates MCP protocol 2025-11-25", async () => {
+    const configuredApp = createMcpApp(createFixtureDependencies());
+    const configuredHealth = await configuredApp.request("/healthz");
+    expect(await configuredHealth.json()).toEqual({
+      status: "ok",
+      mode: "configured",
+    });
+    const ready = await configuredApp.request("/readyz");
+    expect(ready.status).toBe(200);
+    expect(await ready.json()).toEqual({ status: "ready" });
+
     const app = createMcpApp(createFixtureDependencies(), "fixture");
     const health = await app.request("/healthz");
     expect(health.status).toBe(200);

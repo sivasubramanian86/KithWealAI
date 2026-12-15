@@ -166,4 +166,90 @@ describe("DynamoMissionStore", () => {
     const secondQuery = send.mock.calls[1]?.[0] as QueryCommand;
     expect(secondQuery.input.ExclusiveStartKey).toEqual(firstKey);
   });
+
+  it("handles missing records, mission event pagination, and transaction errors", async () => {
+    const missing = createStore(async () => ({}));
+    await expect(missing.store.getMission("missing")).resolves.toBeNull();
+    await expect(
+      missing.store.getEventByRequestId("missing", "req-1"),
+    ).resolves.toBeNull();
+    await expect(missing.store.listActiveMissions("family-1")).resolves.toEqual(
+      [],
+    );
+
+    const secondEvent: MissionEvent = {
+      ...event,
+      eventId: "event-2",
+      requestId: "request-2",
+      fromState: "READY",
+      toState: "ACTIVE",
+      fromVersion: 1,
+      toVersion: 2,
+    };
+    const eventCursor = { pk: "MISSION#mission-1", sk: "REQUEST#request-2" };
+    const eventsStore = createStore(async (command) => {
+      if (!(command instanceof QueryCommand)) throw new Error("unexpected");
+      if (eventsStore.send.mock.calls.length === 1) {
+        return {
+          Items: [dynamoEvent(secondEvent), { invalid: true }],
+          LastEvaluatedKey: eventCursor,
+        };
+      }
+      return { Items: [dynamoEvent(event)] };
+    });
+    await expect(
+      eventsStore.store.listMissionEvents("mission-1"),
+    ).resolves.toEqual([event, secondEvent]);
+
+    const emptyEventsStore = createStore(async () => ({}));
+    await expect(
+      emptyEventsStore.store.listMissionEvents("mission-1"),
+    ).resolves.toEqual([]);
+
+    const unexpectedErrStore = createStore(async (command) => {
+      if (command instanceof TransactWriteCommand) {
+        throw Object.assign(new Error("throttled"), {
+          name: "ProvisionedThroughputExceededException",
+        });
+      }
+      return {};
+    });
+    await expect(
+      unexpectedErrStore.store.commitTransition(0, mission, event),
+    ).rejects.toThrow("throttled");
+
+    const conditionalConflictStore = createStore(async (command) => {
+      if (command instanceof TransactWriteCommand) {
+        throw Object.assign(new Error("cond failed"), {
+          name: "ConditionalCheckFailedException",
+        });
+      }
+      if (command instanceof GetCommand) {
+        return (command.input.Key as { sk: string }).sk === "STATE"
+          ? { Item: dynamoMission({ ...mission, version: 5 }) }
+          : {};
+      }
+      return {};
+    });
+    await expect(
+      conditionalConflictStore.store.commitTransition(1, mission, event),
+    ).resolves.toBe("version-conflict");
+
+    const unknownCancelStore = createStore(async (command) => {
+      if (command instanceof TransactWriteCommand) throw cancelledTransaction();
+      if (command instanceof GetCommand) {
+        return (command.input.Key as { sk: string }).sk === "STATE"
+          ? { Item: dynamoMission(mission) }
+          : {};
+      }
+      return {};
+    });
+    await expect(
+      unknownCancelStore.store.commitTransition(
+        mission.version,
+        mission,
+        event,
+      ),
+    ).rejects.toThrow("MISSION_TRANSITION_TRANSACTION_CANCELLED");
+  });
 });

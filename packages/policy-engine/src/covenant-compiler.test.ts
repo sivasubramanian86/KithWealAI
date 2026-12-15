@@ -256,4 +256,131 @@ describe("compileCovenant", () => {
     if (result.ok) return;
     expect(result.errors).toContain("DIGNITY_ESCALATION_TARGET_PROHIBITED");
   });
+
+  it("handles missing inputs, proposer failures, schema errors, store failures, and defaults", async () => {
+    const store = new TestStore();
+
+    const missingInputs = await compileCovenant(
+      { familyId: "   ", utterance: "   " },
+      { proposer: { propose: async () => proposal() }, store },
+    );
+    expect(missingInputs.ok).toBe(false);
+    if (!missingInputs.ok) {
+      expect(missingInputs.errors).toEqual([
+        "MISSING_FAMILY_ID",
+        "MISSING_SOURCE_UTTERANCE",
+      ]);
+    }
+
+    const rootInvalid = await compileCovenant(
+      { familyId: "family-1", utterance: "Bad root shape" },
+      dependencies("not-an-object" as unknown as CovenantProposal, store),
+    );
+    expect(rootInvalid.ok).toBe(false);
+    if (!rootInvalid.ok) {
+      expect(rootInvalid.errors).toContain("MODEL_OUTPUT_INVALID:root");
+    }
+
+    const fieldInvalid = await compileCovenant(
+      { familyId: "family-1", utterance: "Missing trigger code" },
+      dependencies(
+        {
+          ...proposal(),
+          trigger: { params: {} },
+        } as unknown as CovenantProposal,
+        store,
+      ),
+    );
+    expect(fieldInvalid.ok).toBe(false);
+    if (!fieldInvalid.ok) {
+      expect(fieldInvalid.errors).toContain(
+        "MODEL_OUTPUT_INVALID:trigger.code",
+      );
+    }
+
+    const proposerThrows = await compileCovenant(
+      { familyId: "family-1", utterance: "Provider error" },
+      {
+        proposer: {
+          propose: async () => {
+            throw new Error("bedrock down");
+          },
+        },
+        store,
+      },
+    );
+    expect(proposerThrows.ok).toBe(false);
+    if (!proposerThrows.ok) {
+      expect(proposerThrows.errors).toContain("PROPOSAL_PROVIDER_FAILED");
+    }
+
+    const lookupThrows = await compileCovenant(
+      { familyId: "family-1", utterance: "Lookup error" },
+      {
+        proposer: { propose: async () => proposal() },
+        store: {
+          getActiveCovenant: async () => {
+            throw new Error("ddb down");
+          },
+          getCompilation: async () => null,
+          saveCompilation: async () => undefined,
+        },
+      },
+    );
+    expect(lookupThrows.ok).toBe(false);
+    if (!lookupThrows.ok) {
+      expect(lookupThrows.errors).toContain("ACTIVE_COVENANT_LOOKUP_FAILED");
+    }
+
+    const invalidActiveVersion = new TestStore();
+    const seeded = await compileCovenant(
+      { familyId: "family-1", utterance: "Seed active" },
+      dependencies(proposal(), invalidActiveVersion),
+    );
+    expect(seeded.ok).toBe(true);
+    if (seeded.ok) {
+      invalidActiveVersion.active = { ...seeded.contract, version: -1 };
+    }
+    const contractInvalid = await compileCovenant(
+      { familyId: "family-1", utterance: "Bad active version" },
+      dependencies(proposal(), invalidActiveVersion),
+    );
+    expect(contractInvalid.ok).toBe(false);
+    if (!contractInvalid.ok) {
+      expect(contractInvalid.errors).toContain(
+        "NORMALIZED_CONTRACT_INVALID:version",
+      );
+    }
+
+    const draftInvalid = await compileCovenant(
+      { familyId: "family-1", utterance: "Bad draft id" },
+      {
+        proposer: { propose: async () => proposal() },
+        store,
+        createId: () => 123 as unknown as string,
+      },
+    );
+    expect(draftInvalid.ok).toBe(false);
+    if (!draftInvalid.ok) {
+      expect(draftInvalid.errors).toEqual(["DRAFT_RECORD_INVALID"]);
+    }
+
+    const saveThrows = await compileCovenant(
+      { familyId: "family-1", utterance: "Save fails" },
+      {
+        proposer: { propose: async () => proposal() },
+        store: {
+          getActiveCovenant: async () => null,
+          getCompilation: async () => null,
+          saveCompilation: async () => {
+            throw new Error("write failed");
+          },
+        },
+      },
+    );
+    expect(saveThrows.ok).toBe(false);
+    if (!saveThrows.ok) {
+      expect(saveThrows.errors).toEqual(["PERSISTENCE_FAILED"]);
+    }
+  });
 });

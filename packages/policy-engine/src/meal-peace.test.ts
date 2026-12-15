@@ -217,4 +217,134 @@ describe("Meal Peace dinner re-planning", () => {
     );
     expect(plan.decisionOwner).toBe("alex");
   });
+
+  it("handles validation errors, pantry constraints, repeated meal fallback, single hungry member, and burden tie-breakers", () => {
+    expect(() =>
+      replanDinnerAfterDelay(context({ lateByMinutes: 0 }), options),
+    ).toThrow("LATE_ARRIVAL_REQUIRED");
+
+    const pantryPlan = replanDinnerAfterDelay(
+      context({
+        pantryState: ["tomato", "pasta"],
+        recentMeals: ["tomato-pasta"],
+        members: [
+          {
+            memberId: "alex",
+            role: "primary-carer",
+            available: true,
+            hungryNow: true,
+            canDecide: true,
+            dietaryPreferences: [],
+          },
+          {
+            memberId: "jordan",
+            role: "co-resident",
+            available: false,
+            hungryNow: false,
+            canDecide: false,
+            dietaryPreferences: [],
+          },
+        ],
+        recentDecisionOwners: ["alex", "alex", "alex"],
+        burdenEntries: [
+          {
+            ...entry("alex", 1),
+            windowStart: "2026-10-01",
+          },
+          entry("alex", 2),
+          {
+            ...entry("alex", 1),
+            lastAssignedAt: "2026-10-22T00:00:00.000Z",
+          },
+        ],
+        frictionLevel: "low",
+      }),
+      options,
+    );
+    expect(pantryPlan.repeatedMealFallback).toBe(true);
+    expect(pantryPlan.constraints).toEqual(
+      expect.arrayContaining([
+        { mealCode: "peanut-stir-fry", reason: "PANTRY_ITEMS_UNAVAILABLE" },
+      ]),
+    );
+    expect(
+      pantryPlan.paths.find((p) => p.strategy === "QUICK_RELIEF")
+        ?.harmonyTradeoff,
+    ).toContain("1 hungry member ");
+
+    const noDeciderPlan = replanDinnerAfterDelay(
+      context({
+        lateByMinutes: 10,
+        frictionLevel: "medium",
+        members: [
+          {
+            memberId: "alex",
+            role: "parent",
+            available: false,
+            hungryNow: false,
+            canDecide: false,
+            dietaryPreferences: [],
+          },
+        ],
+        recentDecisionOwners: ["ghost", "ghost", "ghost"],
+      }),
+      [
+        {
+          mealCode: "high-effort",
+          mealName: "High effort",
+          prepMinutes: 20,
+          prepEffort: 4,
+          ingredients: ["rice"],
+          harmonyFit: "neutral",
+        },
+        {
+          mealCode: "quick-bite",
+          mealName: "Quick bite",
+          prepMinutes: 10,
+          prepEffort: 1,
+          ingredients: ["bread"],
+          harmonyFit: "calming",
+        },
+      ],
+    );
+    expect(noDeciderPlan.decisionOwner).toBeNull();
+    expect(noDeciderPlan.paths).toHaveLength(3);
+    expect(noDeciderPlan.paths[0]?.arrivalAlignment).toBe("good");
+
+    const ghostRelieved = replanDinnerAfterDelay(
+      context({
+        recentDecisionOwners: ["ghost", "ghost", "ghost"],
+        burdenEntries: [entry("alex", 4), entry("sam", 4)],
+      }),
+      [options[0]],
+    );
+    expect(ghostRelieved.burdenReduction).toBeNull();
+
+    const zeroMedianPool = replanDinnerAfterDelay(
+      context({
+        burdenEntries: [],
+        members: context().members.map((m) =>
+          m.memberId === "sam" ? { ...m, available: true, canDecide: true } : m,
+        ),
+      }),
+      [options[0]],
+    );
+    expect(zeroMedianPool.decisionOwner).toBe("alex");
+
+    expect(
+      assessSatisfactionRisk(
+        { ...options[2], harmonyFit: "friction-prone", prepEffort: 2 },
+        context({ frictionLevel: "high", lateByMinutes: 5 }),
+        "QUICK_RELIEF",
+      ),
+    ).toMatchObject({ risk: "high", factors: ["HIGH_HOUSEHOLD_FRICTION"] });
+
+    expect(
+      assessSatisfactionRisk(
+        options[0],
+        context({ frictionLevel: "medium", lateByMinutes: 5 }),
+        "QUICK_RELIEF",
+      ),
+    ).toMatchObject({ risk: "medium", factors: [] });
+  });
 });
