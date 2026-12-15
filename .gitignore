@@ -19,3 +19,6 @@ generate_demo_audio*.py
 *.mp4
 *.webm
 
+
+# Security & Agent State Hygiene
+.projectmem/

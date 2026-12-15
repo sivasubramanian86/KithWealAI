@@ -1,3 +1,8 @@
+> [!NOTE]
+> **OFFICIAL PORTFOLIO SHOWCASE BY SIVASUBRAMANIAN**  
+> **Original Author:** [Sivasubramanian](https://github.com/sivasubramanian86) | **Canonical Repo:** [`sivasubramanian86/KithWealAI`](https://github.com/sivasubramanian86/KithWealAI)  
+> *Cloning or referencing requires prominent attribution to the original author and repository (see [NOTICE](NOTICE)). Unauthorized re-hosting, attribution stripping, or submission to hackathons/competitions is strictly prohibited under [LICENSE](LICENSE).*
+
 # KithWealAI Covenant Engine
 
 **A voice-first household coordination prototype that turns shared needs into explainable, consent-aware next steps.** It aims to help households keep agreements, coordinate care, and share recurring work without turning family life into a task dashboard.

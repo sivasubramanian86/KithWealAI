@@ -1,21 +1,51 @@
-MIT License
+# PROPRIETARY SOURCE-AVAILABLE PORTFOLIO & ANTI-PLAGIARISM LICENSE
+**Version 1.0 — Global Developer & Portfolio Protection Standard**
+**Copyright (c) 2026 SIVASUBRAMANIAN. All Rights Reserved.**
 
-Copyright (c) 2026 KithWealAI contributors
+---
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+### PREAMBLE
+This repository (`https://github.com/sivasubramanian86/KithWealAI`) and its associated software architectures, agentic workflows, prompt topologies, source code, visual design systems, documentation, and digital assets are the proprietary intellectual property of **SIVASUBRAMANIAN** ("Author").
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This repository is published in view to demonstrate enterprise engineering competence, facilitate technical review by prospective employers, clients, and collaborators, and contribute to non-commercial developer education.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+---
+
+### 1. PERMITTED RIGHTS (THE EVALUATION GRANT)
+Subject to the terms and restrictions below, the Author grants any individual or entity a non-exclusive, non-transferable, royalty-free license to:
+1. **View, Inspect, and Star:** Read the source code, review architectural diagrams, inspect test coverage, and assess the engineering quality.
+2. **Local Personal Testing:** Clone, build, and execute this project on a local personal machine strictly for personal evaluation, hiring assessment, or educational benchmarking.
+3. **Mandatory Attribution & Credit:** Any permitted reference, fork, educational adaptation, technical article, or citation MUST prominently credit **Sivasubramanian** and include a clickable link to the canonical original repository (`https://github.com/sivasubramanian86/KithWealAI`) and Author profile (`https://github.com/sivasubramanian86`), and must retain the `NOTICE` and `LICENSE` files unchanged.
+
+---
+
+### 2. STRICT PROHIBITIONS & COMPETITION RESTRICTIONS
+The following actions are strictly prohibited and constitute intentional copyright infringement and academic/professional fraud:
+1. **CONTEST & HACKATHON PLAGIARISM (ABSOLUTE BAN):**
+   You may NOT submit this project, or any derivative work, subset, fork, or renamed version of this codebase, to any hackathon, coding challenge, competition, accelerator grant, or academic evaluation under your name or any other identity.
+2. **RE-HOSTING & IDENTITY SPOOFING:**
+   You may NOT re-upload, mirror, squash, re-license, or re-publish this codebase, or any portion thereof, to any public or private git hosting platform (GitHub, GitLab, Bitbucket, etc.) claiming sole or primary authorship.
+3. **STRIPPING ATTRIBUTION & COMMIT PROVENANCE:**
+   You may NOT delete, alter, obscure, or remove any copyright notices, author banners, `NOTICE` or `LICENSE` files, commit author signatures, or runtime provenance metadata.
+4. **UNAUTHORIZED COMMERCIAL EXPLOITATION:**
+   You may NOT sell, sub-license, monetize, or bundle this software into proprietary commercial offerings without prior explicit written agreement from the Author.
+5. **AGENT & PROMPT TOPOLOGY THEFT:**
+   You may NOT extract proprietary multi-agent prompt chains, system instructions, or orchestration graphs for automated competitive distillation or uncredited commercial model training.
+
+---
+
+### 3. ENFORCEMENT & VIOLATION REMEDIES
+In the event of an unauthorized competition submission, code scraping, or unlicensed reproduction:
+1. **Immediate DMCA Takedown:** The Author reserves the right to file an expedited Digital Millennium Copyright Act (DMCA) notice with GitHub or the relevant service provider to permanently remove the infringing repository.
+2. **Organizer & Institutional Reporting:** The Author will submit forensic git audit ledgers (including commit SHAs and cryptographic timestamps) directly to hackathon organizers, university ethics boards, and current/prospective employers to ensure formal disqualification and penalty for academic dishonesty.
+3. **Statutory Damages:** The Author reserves all rights under applicable international copyright treaties and domestic IP laws to seek injunctive relief and statutory damages for willful infringement.
+
+---
+
+### 4. DISCLAIMER OF WARRANTY
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF OR INABILITY TO USE THIS REPOSITORY.
+
+---
+
+**For enterprise licensing inquiries or commercial use permissions, contact:**
+Sivasubramanian — [LinkedIn](https://www.linkedin.com/in/sivasubramanian86/) | [GitHub](https://github.com/sivasubramanian86)
